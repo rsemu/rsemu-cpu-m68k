@@ -902,7 +902,7 @@ impl<'a, 'h> Frontend<Host<'h>> for Lifter<'a> {
     fn enter(&mut self, pc: u64, host: &mut Host<'h>) -> Result<Entry> {
         // The first block of a run was admitted by `advance` before this
         // frontend existed, and admitting it twice would key it twice.
-        if core::mem::take(&mut self.admitted) {
+        if ::core::mem::take(&mut self.admitted) {
             return Ok(Entry::Ready);
         }
         let pc = pc as u32;

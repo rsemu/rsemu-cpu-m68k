@@ -3613,7 +3613,7 @@ impl<'a> Exec<'a> {
             (Arg::DnHi, Arg::DnLo) => self.state.d.swap(hi, lo),
             (Arg::AnHi, Arg::AnLo) => self.state.a.swap(hi, lo),
             _ => {
-                core::mem::swap(&mut self.state.d[hi], &mut self.state.a[lo]);
+                ::core::mem::swap(&mut self.state.d[hi], &mut self.state.a[lo]);
             }
         }
         self.internal(2);

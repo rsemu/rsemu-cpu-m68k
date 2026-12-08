@@ -1,0 +1,165 @@
+[package]
+name          = "rsemu-cpu-m68k"
+version       = "0.1.0"
+edition       = "2024"
+# The floor rsemu holds to (its Cargo.toml says why); CI builds on it.
+rust-version  = "1.91"
+authors       = ["Karpeles Lab Inc."]
+license       = "MIT"
+description   = "Motorola 68000 family CPU core for the rsemu emulator"
+repository    = "https://github.com/rsemu/rsemu-cpu-m68k"
+homepage      = "https://github.com/rsemu/rsemu"
+readme        = "README.md"
+keywords      = ["emulator", "emulation", "no_std"]
+categories    = ["emulators", "no-std"]
+# What ships is what a dependent compiles: `src/` and the files it
+# `include_str!`s. Tests, docs, scripts and CI stay in the repository, and so
+# do the in-tree unit-test files, which only `cfg(test)` declares.
+exclude = [
+    "/.github",
+    "/docs",
+    "/scripts",
+    "/tests",
+    "/fuzz",
+    "/benches",
+    "/CLAUDE.md",
+    "/release-plz.toml",
+    "/CHANGELOG.md",
+    "/src/**/tests.rs",
+    "/src/**/tests/",
+    "/src/**/tests_*.rs",
+    "/src/**/*tests.rs",
+    "/src/**/conformance.rs",
+    "/machines/tests",
+]
+
+[dependencies]
+rsemu-float = { version = "0.1", default-features = false, optional = true }
+rsemu-core = { version = "0.1", default-features = false }
+rsemu-ir = { version = "0.1", default-features = false, optional = true }
+rsemu-jit = { version = "0.1", default-features = false, optional = true }
+
+[dev-dependencies]
+rsemu-core = { version = "0.1", features = ["test-support"] }
+
+[features]
+# `std` is a default feature, as in rsemu: `--no-default-features` is the
+# `no_std` build. A dependent names exactly the components it wants; every
+# component feature has the same name as in rsemu, and a name that belongs to
+# another rsemu crate is forwarded to it (docs/split/design.md §3).
+default = ["std", "cpu-m68k"]
+
+# The Motorola 680x0 core (src/cpu/m68k): an interpreter that models the
+# 68000's two-word prefetch queue explicitly, charges four cycles per bus access
+# rather than reading a per-instruction table, implements the supervisor/user
+# split with both stack pointers, and takes every 68000 exception with the
+# right stack frame — including the fourteen-byte group-0 frame an address
+# error pushes. Its `model` property also makes it a 68010 (VBR, MOVEC/MOVES,
+# format-word frames), a 68020/68EC020 (the full extension-word addressing
+# modes, bit fields, 32-bit multiply and divide, CAS/CAS2, the master stack,
+# timed from the manual's cache-case tables), a 68030/68EC030 (the same
+# less CALLM/RTM, plus the paged memory management unit — translation tree,
+# address translation cache, PMOVE/PTEST/PLOAD/PFLUSH — on the full part), or
+# a 68040/68LC040/68EC040 (MOVE16, CINV/CPUSH, a different memory management
+# unit with fixed 4K/8K pages and a three-level table reached through MOVEC,
+# and the thirty-word format $7 access error frame). Its `fpu` property
+# attaches an MC68881 or MC68882 floating-point coprocessor to a 68020 or
+# 68030, and is the 68040's own on-chip unit — ten operations in hardware and
+# the unimplemented-instruction exception for the rest, as the part does.
+# That is why this pulls in `float`: every bit of its arithmetic is software
+# IEEE-754 so a guest FPU is bit-reproducible across hosts (ROADMAP.md §9.1),
+# and `float` itself has no dependencies. Ships a disassembler generated from
+# the same instruction description. Adds no dependencies and is
+# `no_std + alloc`.
+cpu-m68k = ["rsemu-float", "rsemu-float/float"]
+
+# The m68k IR frontend (src/cpu/m68k/lift.rs, engine.rs): lifting MC68000 guest
+# instructions into `ir::Block`s -- the **fourth** frontend for the translation
+# IR, after RISC-V, x86 and A64, and the first for a core whose interpreter is
+# bus-accurate to the cycle. A documented subset of the 68000 integer core:
+# MOVE/MOVEA/MOVEQ, the arithmetic and logic groups with the full CCR including
+# the X flag that CMP leaves alone, ADDX/SUBX with their sticky Z, CMPM,
+# ADDA/SUBA/CMPA, CLR/NOT/NEG/NEGX/TST, EXT/SWAP/EXG/LEA/UNLK, the bit
+# instructions, the shifts and rotates at a static count, Bcc/BRA/DBcc/Scc/
+# JMP/RTS, MOVEM into registers, MOVE from SR, MOVE to CCR and the
+# immediate-to-CCR trio, across all twelve addressing modes. It reads the same
+# declarative rows in `isa.rs` that decode and the disassembler read --
+# including the instruction *length*, which comes from the disassembler -- so
+# there is still one description of the instruction set and not a second.
+#
+# Deliberately **not** here, each ending the block with a terminator that hands
+# the instruction back to the interpreter, which stays the oracle (CLAUDE.md,
+# "CPU cores"): MULU/MULS/DIVU/DIVS (data-dependent cycle counts), the BCD
+# group, TAS, MOVEP, CHK, a shift by a register count, every privileged or
+# exception-raising encoding, every 68010/68020/68030/68040 addition, and --
+# for a reason written out in `lift.rs` -- every instruction that commits more
+# than one store, which on a 16-bit bus means JSR, BSR, PEA, LINK, MOVEM to
+# memory and every long-sized memory destination.
+#
+# `engine = "jit"` and `engine = "jit-host"` on `cpu.m68k` select it, and both
+# want `jit` beside this feature: the blocks run on `jit::Dispatcher` -- the
+# block cache with direct-linked chaining, and the page-granular store filter
+# that notices a guest rewriting its own code -- executed by the portable IR
+# backend under the first name and by a host code generator under the second.
+# The feature split follows `cpu-riscv-lift`: this one is the *frontend*, which
+# is `no_std + alloc` and testable on its own, and `jit` is the runtime that
+# runs what it lifts. A build with this and no `jit` has the lifter and no
+# engine, and `from_props` says so rather than interpreting silently. Needs
+# `cpu-m68k` for the core and `ir` for the block types. Adds no dependencies.
+cpu-m68k-lift = ["cpu-m68k", "rsemu-ir", "rsemu-ir/ir", "rsemu-float", "rsemu-float/float"]
+
+# `jit`'s `jit`, forwarded: the code here names it.
+jit = ["rsemu-jit", "rsemu-jit/jit", "rsemu-ir", "rsemu-ir/ir"]
+
+# `jit`'s `jit-arm64`, forwarded: the code here names it.
+jit-arm64 = ["rsemu-jit", "rsemu-jit/jit-arm64", "jit", "std", "rsemu-ir", "rsemu-ir/ir"]
+
+# `jit`'s `jit-x86`, forwarded: the code here names it.
+jit-x86 = ["rsemu-jit", "rsemu-jit/jit-x86", "jit", "std", "rsemu-ir", "rsemu-ir/ir"]
+
+# The `m68k-mini` board (machines/m68k-mini.machine plus the classes it names):
+# a big-endian 24-bit space, ROM at zero holding the exception vector table and
+# the two longwords a 68000 fetches out of reset, and RAM above it. It models no
+# product; it exists so `cpu.m68k` has somewhere to run inside a machine file.
+# Nothing raises an interrupt on it: the core's three `IPL` pins carry an
+# encoded priority level rather than a request, and there is no priority encoder
+# to wire. Adds no dependencies.
+machine-m68k-mini = ["cpu-m68k", "rsemu-float", "rsemu-float/float"]
+
+# Pulls in `std`. Without it the crate is `no_std + alloc`, which CI builds on
+# every commit — the emulation core must never depend on `std` (ROADMAP.md §0).
+std = ["rsemu-core/std", "rsemu-float?/std", "rsemu-ir?/std", "rsemu-jit?/std"]
+
+# `core`'s `trace`, forwarded: the code here names it.
+trace = ["rsemu-core/trace"]
+
+# The optional dependency on `rsemu-float`, turned on by the features that need it.
+rsemu-float = ["dep:rsemu-float"]
+
+# The optional dependency on `rsemu-ir`, turned on by the features that need it.
+rsemu-ir = ["dep:rsemu-ir"]
+
+# The optional dependency on `rsemu-jit`, turned on by the features that need it.
+rsemu-jit = ["dep:rsemu-jit"]
+
+[lints.rust]
+# Scoped `#[allow(unsafe_code)]` only in the subsystems rsemu's CLAUDE.md lists.
+unsafe_code       = "deny"
+missing_docs      = "warn"
+unreachable_pub   = "warn"
+
+[lints.clippy]
+# Guest arithmetic wraps by definition, so the intent is spelled out at every
+# site rather than inherited from the build profile.
+arithmetic_side_effects = "allow"
+
+# See rsemu's Cargo.toml: full DWARF makes the test binaries enormous.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]

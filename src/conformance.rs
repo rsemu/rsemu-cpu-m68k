@@ -300,7 +300,7 @@ impl<'a> Parser<'a> {
                 while matches!(self.bytes.get(self.at), Some(b'0'..=b'9')) {
                     self.at += 1;
                 }
-                let text = core::str::from_utf8(&self.bytes[start..self.at]).expect("ascii");
+                let text = ::core::str::from_utf8(&self.bytes[start..self.at]).expect("ascii");
                 Json::Num(text.parse().expect("integer"))
             }
         }
@@ -352,8 +352,8 @@ impl PartialEq for Access {
     }
 }
 
-impl core::fmt::Display for Access {
-    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+impl ::core::fmt::Display for Access {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
         write!(
             f,
             "[{}{} {:06x} {}]",
@@ -414,7 +414,7 @@ impl Bus {
     /// Undo every write since the last rewind, and drop the trace.
     fn rewind(&self) {
         let mut state = self.0.lock();
-        let dirty = core::mem::take(&mut state.dirty);
+        let dirty = ::core::mem::take(&mut state.dirty);
         for (addr, previous) in dirty {
             state.memory[addr as usize] = previous;
         }
@@ -422,7 +422,7 @@ impl Bus {
     }
 
     fn take_log(&self) -> Vec<Access> {
-        core::mem::take(&mut self.0.lock().log)
+        ::core::mem::take(&mut self.0.lock().log)
     }
 }
 
@@ -1016,7 +1016,7 @@ fn explain(
     reference: &Outcome,
     other: &Outcome,
     rerun: &mut Rerun<'_>,
-) -> core::result::Result<Option<&'static str>, String> {
+) -> ::core::result::Result<Option<&'static str>, String> {
     let opcode = words[0];
     let insn = decode_for(Model::M68000, opcode);
     let state_equal = reference.visible() == other.visible();

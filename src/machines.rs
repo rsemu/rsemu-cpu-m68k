@@ -19,7 +19,7 @@ pub static M68K_MINI: CatalogEntry = CatalogEntry {
     name: "m68k-mini",
     summary: "a minimal MC68000 board: 8 MHz, a big-endian 24-bit space, ROM at the vectors, RAM",
     media: &["firmware"],
-    source: include_str!("../../../machines/m68k-mini.machine"),
+    source: include_str!("../machines/m68k-mini.machine"),
 };
 
 /// Add this family's boards, chip templates and built-in images to `c`, and

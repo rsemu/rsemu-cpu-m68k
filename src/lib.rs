@@ -194,9 +194,9 @@
 //!
 //! ```
 //! use std::sync::Arc;
-//! use rsemu::core::space::{AddressSpace, RamStore, Region};
-//! use rsemu::core::value::Endian;
-//! use rsemu::cpu::m68k::{Config, M68k};
+//! use rsemu_core::space::{AddressSpace, RamStore, Region};
+//! use rsemu_core::value::Endian;
+//! use rsemu_cpu_m68k::{Config, M68k};
 //!
 //! let ram = Arc::new(RamStore::new(0x1_0000));
 //! // Reset vector: SSP = $2000, PC = $400.
@@ -382,6 +382,42 @@
 //! transcendental algorithms — nor was Motorola's 68040 floating-point
 //! software package, whose assembly `docs/cpu/m68k.md` excludes by name.
 
+#![cfg(feature = "cpu-m68k")]
+#![cfg_attr(not(feature = "std"), no_std)]
+#![cfg_attr(docsrs, feature(doc_cfg))]
+
+extern crate alloc;
+
+// Path-preserving imports (rsemu docs/split/design.md §1.1). The code here
+// moved out of the rsemu monolith and still names `crate::core::…`,
+// `crate::dev::…` and so on; these resolve those paths to the crates that
+// hold them now. Transitional: the paths can be rewritten to the direct form
+// at leisure.
+#[allow(unused_imports)]
+use rsemu_core as core;
+#[allow(unused_imports)]
+use rsemu_core::host;
+#[allow(unused_imports)]
+use rsemu_core::machine;
+#[cfg(feature = "rsemu-float")]
+#[allow(unused_imports)]
+use rsemu_float as float;
+#[cfg(feature = "rsemu-ir")]
+#[allow(unused_imports)]
+use rsemu_ir as ir;
+#[cfg(feature = "rsemu-jit")]
+#[allow(unused_imports)]
+use rsemu_jit as jit;
+#[allow(unused_imports)]
+pub(crate) mod cpu {
+    pub(crate) use crate as m68k;
+}
+#[allow(unused_imports)]
+pub(crate) mod dev {
+    pub(crate) use rsemu_core::dev::*;
+    pub(crate) use rsemu_core::dt::fdt;
+}
+
 pub mod disasm;
 mod exec;
 mod fpu;
@@ -435,11 +471,11 @@ mod tests_transcend;
 #[cfg(all(test, feature = "std"))]
 mod conformance;
 
+use ::core::fmt::{self, Write as _};
 use alloc::boxed::Box;
 use alloc::string::{String, ToString};
 use alloc::sync::{Arc, Weak};
 use alloc::vec::Vec;
-use core::fmt::{self, Write as _};
 
 use crate::core::device::{
     Device, DeviceClass, Initiator, PropertySpec, RealizeCtx, ResetKind, SinkPin,
@@ -3067,7 +3103,7 @@ impl WireSink for ResetPin {
 /// question about a 680x0 encoding is which part it is legal on.
 #[must_use]
 pub fn describe_isa() -> String {
-    use core::fmt::Write as _;
+    use ::core::fmt::Write as _;
     let mut out = String::new();
     for pattern in isa::TABLE {
         let insn = pattern.insn;

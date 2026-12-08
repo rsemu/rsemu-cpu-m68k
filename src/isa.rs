@@ -63,7 +63,7 @@
 //! *MC68020 User's Manual* (MC68020UM) for the 68020. `docs/cpu/m68k.md`
 //! records where to find them. No copyleft emulator was consulted.
 
-use core::fmt;
+use ::core::fmt;
 
 /// Which member of the family a core is.
 ///
@@ -1941,7 +1941,7 @@ impl FieldSpec {
 /// (M68881UM) §4 for every encoding, and M68000PRM §5 for the same
 /// instructions as the family manual states them.
 pub mod fp {
-    use core::fmt;
+    use ::core::fmt;
 
     /// Declare the floating-point operation enum, its mnemonics, its
     /// summaries and its opmode encodings in one list.
@@ -2567,7 +2567,7 @@ pub mod fp {
 /// interpreter and the disassembler read the description here, so a listing
 /// cannot print an operation the interpreter does not perform.
 pub mod pmmu {
-    use core::fmt;
+    use ::core::fmt;
 
     /// Where a function code operand comes from (M68000PRM §6, *PFLUSH*'s
     /// **FC field**).

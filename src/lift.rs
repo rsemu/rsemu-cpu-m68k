@@ -703,7 +703,7 @@ fn classify(
     size: Size,
     pc: u32,
     words: &[u16],
-) -> core::result::Result<Plan, Decline> {
+) -> ::core::result::Result<Plan, Decline> {
     // A privileged encoding raises a privilege violation in user state and
     // executes in supervisor state, so lifting one would need the block keyed
     // on **S**. None of them is in the subset anyway.

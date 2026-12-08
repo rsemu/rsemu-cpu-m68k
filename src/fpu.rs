@@ -189,59 +189,59 @@ impl Coprocessor {
     }
 }
 
-impl core::fmt::Display for Coprocessor {
-    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+impl ::core::fmt::Display for Coprocessor {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
         f.write_str(self.name())
     }
 }
 
 /// `FPCR` and `FPSR` bit positions (M68881UM Figures 2-2 to 2-7).
-pub(in super::super) mod bits {
+pub(crate) mod bits {
     /// Branch or set on unordered — `FPCR` enable and `FPSR` exception, bit
     /// 15 of each byte pair.
-    pub(in super::super) const BSUN: u16 = 0x8000;
+    pub(crate) const BSUN: u16 = 0x8000;
     /// A signalling NaN was an operand.
-    pub(in super::super) const SNAN: u16 = 0x4000;
+    pub(crate) const SNAN: u16 = 0x4000;
     /// The operation has no mathematical interpretation for its operands.
-    pub(in super::super) const OPERR: u16 = 0x2000;
+    pub(crate) const OPERR: u16 = 0x2000;
     /// Overflow.
-    pub(in super::super) const OVFL: u16 = 0x1000;
+    pub(crate) const OVFL: u16 = 0x1000;
     /// Underflow.
-    pub(in super::super) const UNFL: u16 = 0x0800;
+    pub(crate) const UNFL: u16 = 0x0800;
     /// Divide by zero.
-    pub(in super::super) const DZ: u16 = 0x0400;
+    pub(crate) const DZ: u16 = 0x0400;
     /// An inexact operation.
-    pub(in super::super) const INEX2: u16 = 0x0200;
+    pub(crate) const INEX2: u16 = 0x0200;
     /// An inexact packed-decimal input.
-    pub(in super::super) const INEX1: u16 = 0x0100;
+    pub(crate) const INEX1: u16 = 0x0100;
 
     /// The accrued byte's invalid-operation bit.
-    pub(in super::super) const AEXC_IOP: u8 = 0x80;
+    pub(crate) const AEXC_IOP: u8 = 0x80;
     /// Accrued overflow.
-    pub(in super::super) const AEXC_OVFL: u8 = 0x40;
+    pub(crate) const AEXC_OVFL: u8 = 0x40;
     /// Accrued underflow.
-    pub(in super::super) const AEXC_UNFL: u8 = 0x20;
+    pub(crate) const AEXC_UNFL: u8 = 0x20;
     /// Accrued divide by zero.
-    pub(in super::super) const AEXC_DZ: u8 = 0x10;
+    pub(crate) const AEXC_DZ: u8 = 0x10;
     /// Accrued inexact.
-    pub(in super::super) const AEXC_INEX: u8 = 0x08;
+    pub(crate) const AEXC_INEX: u8 = 0x08;
 
     /// `FPSR` bit 27: the result is negative.
-    pub(in super::super) const CC_N: u32 = 0x0800_0000;
+    pub(crate) const CC_N: u32 = 0x0800_0000;
     /// Bit 26: the result is a zero.
-    pub(in super::super) const CC_Z: u32 = 0x0400_0000;
+    pub(crate) const CC_Z: u32 = 0x0400_0000;
     /// Bit 25: the result is an infinity.
-    pub(in super::super) const CC_I: u32 = 0x0200_0000;
+    pub(crate) const CC_I: u32 = 0x0200_0000;
     /// Bit 24: the result is a NaN, or the comparison was unordered.
-    pub(in super::super) const CC_NAN: u32 = 0x0100_0000;
+    pub(crate) const CC_NAN: u32 = 0x0100_0000;
 
     /// Every `FPCR` bit with storage: the enable byte and `PREC`/`RND`. Bits
     /// 31–16 "are always read as zero and are ignored during write
     /// operations", and so are bits 3–0 of the mode byte (§2.2).
-    pub(in super::super) const FPCR_IMPLEMENTED: u32 = 0x0000_fff0;
+    pub(crate) const FPCR_IMPLEMENTED: u32 = 0x0000_fff0;
     /// Every `FPSR` bit with storage: the condition codes, the quotient byte,
     /// the exception byte and the five accrued bits.
-    pub(in super::super) const FPSR_IMPLEMENTED: u32 = 0x0fff_fff8;
+    pub(crate) const FPSR_IMPLEMENTED: u32 = 0x0fff_fff8;
 }
 
 /// The eight vectors the coprocessor's exceptions take, highest priority
@@ -812,8 +812,8 @@ pub(super) fn compare_result(dest: F80, src: F80) -> F80 {
         return src;
     }
     match x87::compare(dest, src) {
-        Some(core::cmp::Ordering::Less) => NEGATIVE,
-        Some(core::cmp::Ordering::Greater) => POSITIVE,
+        Some(::core::cmp::Ordering::Less) => NEGATIVE,
+        Some(::core::cmp::Ordering::Greater) => POSITIVE,
         // Equal, so the result is a zero — and its sign is the
         // destination's, which is the table's `NZ` for every negative
         // destination against an equal source.

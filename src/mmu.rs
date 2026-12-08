@@ -55,14 +55,14 @@
 /// Translation control register bits (MC68030UM Figure 9-36).
 pub(super) mod tc {
     /// Bit 31: translation enable.
-    pub(in super::super) const E: u32 = 0x8000_0000;
+    pub(crate) const E: u32 = 0x8000_0000;
     /// Bit 25: supervisor root pointer enable.
     pub(super) const SRE: u32 = 0x0200_0000;
     /// Bit 24: function code lookup.
     pub(super) const FCL: u32 = 0x0100_0000;
     /// Every bit the register implements; "all unimplemented fields of this
     /// register are read as zeros and must always be written as zeros".
-    pub(in super::super) const IMPLEMENTED: u32 = E | SRE | FCL | 0x00ff_ffff;
+    pub(crate) const IMPLEMENTED: u32 = E | SRE | FCL | 0x00ff_ffff;
 }
 
 /// Transparent translation register bits (MC68030UM Figure 9-37).
@@ -77,31 +77,31 @@ pub(super) mod tt {
     pub(super) const RWM: u32 = 0x0000_0100;
     /// Every bit the register implements: the address base and mask, those
     /// four, and the two three-bit function-code fields.
-    pub(in super::super) const IMPLEMENTED: u32 = 0xffff_0000 | E | CI | RW | RWM | 0x0077;
+    pub(crate) const IMPLEMENTED: u32 = 0xffff_0000 | E | CI | RW | RWM | 0x0077;
 }
 
 /// MMU status register bits (MC68030UM Figure 9-38).
-pub(in super::super) mod mmusr {
+pub(crate) mod mmusr {
     /// Bit 15: bus error.
-    pub(in super::super) const B: u16 = 0x8000;
+    pub(crate) const B: u16 = 0x8000;
     /// Bit 14: limit violation.
-    pub(in super::super) const L: u16 = 0x4000;
+    pub(crate) const L: u16 = 0x4000;
     /// Bit 13: supervisor-only violation.
-    pub(in super::super) const S: u16 = 0x2000;
+    pub(crate) const S: u16 = 0x2000;
     /// Bit 11: write protected.
-    pub(in super::super) const W: u16 = 0x0800;
+    pub(crate) const W: u16 = 0x0800;
     /// Bit 10: invalid translation.
-    pub(in super::super) const I: u16 = 0x0400;
+    pub(crate) const I: u16 = 0x0400;
     /// Bit 9: modified.
-    pub(in super::super) const M: u16 = 0x0200;
+    pub(crate) const M: u16 = 0x0200;
     /// Bit 6: a transparent translation register matched. On an MC68EC030
     /// this is the only bit, and it is called **AC** (MC68EC030UM Figure
     /// 9-4).
-    pub(in super::super) const T: u16 = 0x0040;
+    pub(crate) const T: u16 = 0x0040;
     /// Bits 2–0: how many tables the search read.
-    pub(in super::super) const N: u16 = 0x0007;
+    pub(crate) const N: u16 = 0x0007;
     /// Every bit the register implements.
-    pub(in super::super) const IMPLEMENTED: u16 = B | L | S | W | I | M | T | N;
+    pub(crate) const IMPLEMENTED: u16 = B | L | S | W | I | M | T | N;
 }
 
 /// A descriptor's type field: the two low bits of every format

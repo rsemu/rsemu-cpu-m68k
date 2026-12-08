@@ -13,7 +13,7 @@
 //! `($1234,A0,D1.l*4)`, `([$10,A0],D1.w*2,$20)`, `([$10,A0,D1.w],$20)`.
 //!
 //! ```
-//! use rsemu::cpu::m68k::disasm::disassemble;
+//! use rsemu_cpu_m68k::disasm::disassemble;
 //!
 //! // MOVE.W $1234(A0),D3
 //! let d = disassemble(0x400, &[0x3628, 0x1234]);
@@ -29,8 +29,8 @@
 //! moved (`tests.rs`, one sweep per processor), and the text for each new
 //! instruction and addressing mode is checked against the manual's syntax.
 
+use ::core::fmt;
 use alloc::vec::Vec;
-use core::fmt;
 
 use super::isa::fp;
 use super::isa::pmmu;

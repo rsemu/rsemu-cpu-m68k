@@ -268,8 +268,8 @@ pub struct Divergence {
     pub program: String,
 }
 
-impl core::fmt::Display for Divergence {
-    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+impl ::core::fmt::Display for Divergence {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
         write!(f, "{}\n{}", self.what, self.program)
     }
 }
@@ -452,7 +452,7 @@ pub fn compare(case: &Case) -> Result<Verdict, Divergence> {
 fn agree(case: &Case, unit: usize, oracle: &M68k, subject: &M68k) -> Result<(), Divergence> {
     let a = oracle.regs();
     let b = subject.regs();
-    let at = |what: &str, want: &dyn core::fmt::Debug, got: &dyn core::fmt::Debug| {
+    let at = |what: &str, want: &dyn ::core::fmt::Debug, got: &dyn ::core::fmt::Debug| {
         diverged(
             case,
             format!("unit {unit}: {what}: the interpreter has {want:?}, the block {got:?}"),
@@ -558,7 +558,7 @@ fn diverged(case: &Case, what: String) -> Divergence {
 
 /// A case's program, disassembled, for a divergence report.
 fn disassembly(case: &Case) -> String {
-    use core::fmt::Write as _;
+    use ::core::fmt::Write as _;
     let mut out = String::new();
     let mut at = 0usize;
     while at < case.program.len() && at < 16 {

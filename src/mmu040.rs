@@ -60,11 +60,11 @@
 /// Sixteen bits, of which two exist: "Bits 13–0 are undefined (reserved)".
 pub(super) mod tcr {
     /// Bit 15: translation enable.
-    pub(in super::super) const E: u16 = 0x8000;
+    pub(crate) const E: u16 = 0x8000;
     /// Bit 14: page size — clear for 4 KiB, set for 8 KiB.
-    pub(in super::super) const P: u16 = 0x4000;
+    pub(crate) const P: u16 = 0x4000;
     /// Every bit the register implements.
-    pub(in super::super) const IMPLEMENTED: u16 = E | P;
+    pub(crate) const IMPLEMENTED: u16 = E | P;
 }
 
 /// Transparent translation register bits (M68040UM Figure 3-5).
@@ -74,7 +74,7 @@ pub(super) mod tcr {
 /// `U0`, the two-bit **CM** and **W**.
 pub(super) mod ttr {
     /// Bit 15: enable.
-    pub(in super::super) const E: u32 = 0x0000_8000;
+    pub(crate) const E: u32 = 0x0000_8000;
     /// Bits 14–13: which privilege modes match.
     pub(super) const S_SHIFT: u32 = 13;
     /// Bit 9, bit 8: the user page attributes, echoed to `UPA1`/`UPA0`.
@@ -84,39 +84,39 @@ pub(super) mod ttr {
     /// Bits 6–5: the cache mode.
     pub(super) const CM_SHIFT: u32 = 5;
     /// Bit 2: write protect.
-    pub(in super::super) const W: u32 = 0x0000_0004;
+    pub(crate) const W: u32 = 0x0000_0004;
     /// Every bit the register implements.
-    pub(in super::super) const IMPLEMENTED: u32 =
+    pub(crate) const IMPLEMENTED: u32 =
         0xffff_0000 | E | (3 << S_SHIFT) | U1 | U0 | (3 << CM_SHIFT) | W;
 }
 
 /// MMU status register bits (M68040UM Figure 3-6).
-pub(in super::super) mod mmusr {
+pub(crate) mod mmusr {
     /// Bit 11: a transfer error happened during the table search. "If the
     /// B-bit is set, all other bits are zero."
-    pub(in super::super) const B: u32 = 0x0000_0800;
+    pub(crate) const B: u32 = 0x0000_0800;
     /// Bit 10: the page descriptor's **G** bit.
-    pub(in super::super) const G: u32 = 0x0000_0400;
+    pub(crate) const G: u32 = 0x0000_0400;
     /// Bit 9, bit 8: the page descriptor's user attributes.
-    pub(in super::super) const U1: u32 = 0x0000_0200;
+    pub(crate) const U1: u32 = 0x0000_0200;
     /// See [`U1`].
-    pub(in super::super) const U0: u32 = 0x0000_0100;
+    pub(crate) const U0: u32 = 0x0000_0100;
     /// Bit 7: supervisor protected.
-    pub(in super::super) const S: u32 = 0x0000_0080;
+    pub(crate) const S: u32 = 0x0000_0080;
     /// Bits 6–5: the cache mode, copied from the page descriptor.
-    pub(in super::super) const CM_SHIFT: u32 = 5;
+    pub(crate) const CM_SHIFT: u32 = 5;
     /// Bit 4: modified.
-    pub(in super::super) const M: u32 = 0x0000_0010;
+    pub(crate) const M: u32 = 0x0000_0010;
     /// Bit 2: write protected — set if **W** was set in *any* descriptor the
     /// search read, which "does not indicate that a violation has occurred".
-    pub(in super::super) const W: u32 = 0x0000_0004;
+    pub(crate) const W: u32 = 0x0000_0004;
     /// Bit 1: a transparent translation register answered.
-    pub(in super::super) const T: u32 = 0x0000_0002;
+    pub(crate) const T: u32 = 0x0000_0002;
     /// Bit 0: resident.
-    pub(in super::super) const R: u32 = 0x0000_0001;
+    pub(crate) const R: u32 = 0x0000_0001;
     /// Every bit the register implements. Bit 3 is drawn as `O` in Figure
     /// 3-6 and written as zero (M68000PRM §6, *PTEST* (MC68040)).
-    pub(in super::super) const IMPLEMENTED: u32 =
+    pub(crate) const IMPLEMENTED: u32 =
         0xffff_f000 | B | G | U1 | U0 | S | (3 << CM_SHIFT) | M | W | T | R;
 }
 
