@@ -142,6 +142,25 @@ rsemu-ir = ["dep:rsemu-ir"]
 # The optional dependency on `rsemu-jit`, turned on by the features that need it.
 rsemu-jit = ["dep:rsemu-jit"]
 
+[[bench]]
+# How fast the 680x0 interpreter runs on its own -- the core behind the Amigas
+# and the compact Macintoshes -- in guest instructions and guest cycles per wall
+# second, through both of its doors (`M68k::step` and the scheduler's
+# `run_budget`), on guests written in the bench: register arithmetic, memory in
+# four addressing modes, calls and returns, a device poll, an interrupt every
+# quantum, the 68020's extension-word modes and a 68881. `rsemu-dev-mac`'s
+# `m68k_mac_boot` needs a ROM and times a board; this needs nothing and times
+# the core. Every
+# `run_budget` run is checked against a stepped run brought to the same
+# instruction, on a fingerprint of the registers, the cycle count and every
+# byte of RAM, so a change that moved behaviour fails here before it is timed.
+# `harness = false` because libtest's bench harness is nightly-only and this
+# project is stable. Moved here from rsemu with the split
+# (docs/split/design.md §1.3, the `benches/` row).
+name             = "m68k_dispatch"
+harness          = false
+required-features = ["std", "cpu-m68k"]
+
 [lints.rust]
 # Scoped `#[allow(unsafe_code)]` only in the subsystems rsemu's CLAUDE.md lists.
 unsafe_code       = "deny"
