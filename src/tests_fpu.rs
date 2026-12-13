@@ -8,8 +8,8 @@
 //! independently — the constant ROM against two-hundred-digit arithmetic, the
 //! arithmetic against `src/float`'s own tests, which are IEEE 754's.
 
-use crate::core::error::Result;
-use crate::float::x87::F80;
+use rsemu_core::error::Result;
+use rsemu_float::x87::F80;
 
 use super::tests_68010::{Board, restore, snapshot};
 use super::{Config, Coprocessor, M68k, Model, Reg, vector};
@@ -90,7 +90,7 @@ const fn mem_op(fmt: u8, dst: u8, opmode: u8) -> u16 {
 
 #[test]
 fn a_coprocessor_needs_a_coprocessor_interface() {
-    use crate::core::props::Props;
+    use rsemu_core::props::Props;
     // The F-line coprocessor interface arrived with the 68020 (MC68020UM §7).
     for model in ["68000", "68010"] {
         assert!(

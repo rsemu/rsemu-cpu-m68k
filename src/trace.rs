@@ -10,13 +10,13 @@
 #[cfg(feature = "jit")]
 use alloc::format;
 
-use crate::core::error::Result;
-use crate::core::hosts::HostObjects;
-use crate::core::trace::Table;
-use crate::core::trace::cpu::{TraceHook, capture};
+use rsemu_core::error::Result;
+use rsemu_core::hosts::HostObjects;
+use rsemu_core::machine::{BuildOptions, Machine};
+use rsemu_core::trace::Table;
+use rsemu_core::trace::cpu::{TraceHook, capture};
 #[cfg(feature = "jit")]
-use crate::core::trace::cpu::{captured, emit, kebab, label, paths_of, row_name};
-use crate::machine::{BuildOptions, Machine};
+use rsemu_core::trace::cpu::{captured, emit, kebab, label, paths_of, row_name};
 
 use super::{CLASS, M68k};
 

@@ -1,6 +1,6 @@
 use super::*;
-use crate::ir::verify;
 use alloc::vec;
+use rsemu_ir::verify;
 
 /// A source over a slice of words loaded at [`BASE`].
 struct Words<'a>(&'a [u16]);
@@ -457,7 +457,7 @@ fn dead_code_elimination_preserves_a_lifted_block() {
     // DCE to recover — so the pass has to accept what this emits.
     let program = vec![0x7001, 0xd041, 0x36da, 0x4252, 0x4e71];
     let l = lifted(&program);
-    let pruned = crate::ir::eliminate_dead_code(&l.block);
+    let pruned = rsemu_ir::eliminate_dead_code(&l.block);
     verify(&pruned).expect("elimination keeps a block well formed");
     assert!(
         pruned.insts().len() <= l.block.insts().len(),

@@ -9,7 +9,7 @@
 //!
 //! `ROADMAP.md` §9.1: guest floating point computed on host floating point
 //! cannot be bit-identical across hosts, so none of it is. Every value below
-//! is an [`F80`] and every operation goes through [`crate::float::x87`],
+//! is an [`F80`] and every operation goes through [`rsemu_float::x87`],
 //! which is integer arithmetic rounded exactly once. There is no host `f32`
 //! or `f64` anywhere in this file and the test at the bottom of
 //! `src/float/tests.rs` is what keeps it that way for the shared kernel.
@@ -87,8 +87,8 @@
 //!   coprocessor's; `timing.rs` says so and the conformance ledger carries
 //!   it.
 
-use crate::float::x87::{self, F80};
-use crate::float::{
+use rsemu_float::x87::{self, F80};
+use rsemu_float::{
     Env, Flags, InputSubnormal, IntOverflow, MinMax, Nan, Propagate, Round, Spec, Tininess,
 };
 
@@ -715,7 +715,7 @@ pub(super) const fn write_extended(v: F80) -> [u32; 3] {
 /// bits of an extended one already assembled by [`read_extended`].
 #[must_use]
 pub(super) fn widen(fmt: Fmt, raw: u64, extended: F80, env: Env) -> (F80, Flags) {
-    use crate::float::{B32, B64};
+    use rsemu_float::{B32, B64};
     match fmt {
         Fmt::Byte => x87::from_signed(raw as i8 as i64, 8, env),
         Fmt::Word => x87::from_signed(raw as i16 as i64, 16, env),
@@ -738,7 +738,7 @@ pub(super) fn widen(fmt: Fmt, raw: u64, extended: F80, env: Env) -> (F80, Flags)
 /// significand are stored as the result" (§6.1.3).
 #[must_use]
 pub(super) fn narrow(fmt: Fmt, v: F80, env: Env) -> (u64, [u32; 3], Flags) {
-    use crate::float::{B32, B64};
+    use rsemu_float::{B32, B64};
     let v = canonical(v);
     let integer = |bits: u32| -> (u64, Flags) {
         if is_nan(v) {

@@ -40,7 +40,7 @@ fn the_square_root_agrees_with_the_shared_kernel() {
         (0x3f00, 1 << 63),
     ] {
         let v = F80::new(field, sig);
-        let (reference, _) = x87::sqrt(v, crate::float::x87::Precision::Extended, Env::X87);
+        let (reference, _) = x87::sqrt(v, rsemu_float::x87::Precision::Extended, Env::X87);
         let (mine, _) = to_f80(sqrt(from_f80(v)), F80::SPEC, Env::X87);
         assert_eq!(mine, reference, "sqrt of {field:04x}:{sig:016x}");
     }

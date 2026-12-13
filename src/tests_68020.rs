@@ -1432,7 +1432,7 @@ fn the_cycle_counter_advances_by_the_table_not_the_accesses() {
 
 #[test]
 fn a_68020_snapshot_round_trips_every_stack_pointer_and_control_register()
--> crate::core::error::Result<()> {
+-> rsemu_core::error::Result<()> {
     use super::tests_68010::{restore, snapshot};
     use super::{Config, M68k};
     // In master state, with the cache enabled and a poisoned prefetch owed:

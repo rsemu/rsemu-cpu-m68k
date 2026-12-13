@@ -8,9 +8,9 @@
 
 use alloc::sync::Arc;
 
-use crate::core::error::Result;
-use crate::core::space::{AddressSpace, RamStore, Region};
-use crate::core::value::Endian;
+use rsemu_core::error::Result;
+use rsemu_core::space::{AddressSpace, RamStore, Region};
+use rsemu_core::value::Endian;
 
 use super::tests_68010::{Board, restore, snapshot};
 use super::{Config, M68k, Model, Reg, flags, vector};

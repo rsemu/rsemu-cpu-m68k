@@ -399,6 +399,9 @@
 //! source of any licence was used for the instruction semantics or for the
 //! transcendental algorithms — nor was Motorola's 68040 floating-point
 //! software package, whose assembly `docs/cpu/m68k.md` excludes by name.
+//!
+//! [`lift`]: https://docs.rs/rsemu-cpu-m68k/latest/rsemu_cpu_m68k/lift/index.html
+//! [`differential`]: https://docs.rs/rsemu-cpu-m68k/latest/rsemu_cpu_m68k/differential/index.html
 
 #![cfg(feature = "cpu-m68k")]
 #![cfg_attr(not(feature = "std"), no_std)]
@@ -408,36 +411,6 @@ extern crate alloc;
 
 /// Package version of this crate, for recording the build alongside a snapshot.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
-
-// Path-preserving imports (rsemu docs/split/design.md §1.1). The code here
-// moved out of the rsemu monolith and still names `crate::core::…`,
-// `crate::dev::…` and so on; these resolve those paths to the crates that
-// hold them now. Transitional: the paths can be rewritten to the direct form
-// at leisure.
-#[allow(unused_imports)]
-use rsemu_core as core;
-#[allow(unused_imports)]
-use rsemu_core::host;
-#[allow(unused_imports)]
-use rsemu_core::machine;
-#[cfg(feature = "rsemu-float")]
-#[allow(unused_imports)]
-use rsemu_float as float;
-#[cfg(feature = "rsemu-ir")]
-#[allow(unused_imports)]
-use rsemu_ir as ir;
-#[cfg(feature = "rsemu-jit")]
-#[allow(unused_imports)]
-use rsemu_jit as jit;
-#[allow(unused_imports)]
-pub(crate) mod cpu {
-    pub(crate) use crate as m68k;
-}
-#[allow(unused_imports)]
-pub(crate) mod dev {
-    pub(crate) use rsemu_core::dev::*;
-    pub(crate) use rsemu_core::dt::fdt;
-}
 
 pub mod disasm;
 mod exec;
@@ -500,22 +473,22 @@ use alloc::string::{String, ToString};
 use alloc::sync::{Arc, Weak};
 use alloc::vec::Vec;
 
-use crate::core::device::{
+use rsemu_core::device::{
     Device, DeviceClass, Initiator, PropertySpec, RealizeCtx, ResetKind, SinkPin,
 };
-use crate::core::error::{Error, Result};
-use crate::core::exec::{ExitMask, ExitingCore, Run};
-use crate::core::props::{Props, ValueKind};
-use crate::core::registry::Registry;
-use crate::core::sched::{Budget, Consumed};
-use crate::core::space::{AddressSpace, MemAttrs, RequesterId};
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{self, AtomicBool, AtomicU8, AtomicU16, AtomicU32, LockRank, Ordering};
-use crate::core::value::Width;
-use crate::core::wire::{
+use rsemu_core::error::{Error, Result};
+use rsemu_core::exec::{ExitMask, ExitingCore, Run};
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::registry::Registry;
+use rsemu_core::sched::{Budget, Consumed};
+use rsemu_core::space::{AddressSpace, MemAttrs, RequesterId};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{self, AtomicBool, AtomicU8, AtomicU16, AtomicU32, LockRank, Ordering};
+use rsemu_core::value::Width;
+use rsemu_core::wire::{
     FanIn, IntAck, IntAckCycle, IntAckHandlers, IntAckResponse, Level, Resolve, WireId, WireSink,
 };
-use crate::float::x87::F80;
+use rsemu_float::x87::F80;
 
 use exec::{Bank, Derived, Exec, State};
 
@@ -1317,7 +1290,7 @@ pub(crate) struct Lines {
     /// reach it without a new argument. And it is wiring, not guest state:
     /// [`Lines::snapshot`] and [`Lines::restore`] leave it alone, so it is in
     /// no snapshot and not in the state hash, and a reset does not clear it.
-    exceptions: crate::core::trace::Exceptions,
+    exceptions: rsemu_core::trace::Exceptions,
     /// Which exceptions leave the core instead of vectoring into the guest —
     /// the [`ExitMask`] of [`ExitingCore`], as raw bits.
     ///
@@ -1341,7 +1314,7 @@ impl Default for Lines {
             resets: AtomicU32::new(0),
             reset: AtomicBool::new(false),
             acks: IntAckHandlers::new(),
-            exceptions: crate::core::trace::Exceptions::new(Lines::EXCEPTION_CODES),
+            exceptions: rsemu_core::trace::Exceptions::new(Lines::EXCEPTION_CODES),
             exits: AtomicU32::new(ExitMask::NONE.bits()),
         }
     }
@@ -1371,7 +1344,7 @@ impl Lines {
     /// Every exception taken so far, named after the vector table
     /// (M68000PM Table B-1; MC68030UM Table 8-1 and M68040UM Table 8-1 for the
     /// coprocessor and MMU entries).
-    fn exception_report(&self) -> Vec<crate::core::trace::ExceptionCount> {
+    fn exception_report(&self) -> Vec<rsemu_core::trace::ExceptionCount> {
         self.exceptions.report(|code| {
             let interrupt = code >= 256;
             let v = code & 0xff;
@@ -1658,7 +1631,7 @@ pub struct M68k {
     /// This core's identity in `MemAttrs::requester`, assigned at bind time.
     ///
     /// The `requester` property sets it at construction; the machine layer
-    /// overrides it in [`Instance::bind`](crate::machine::Instance::bind),
+    /// overrides it in [`Instance::bind`](rsemu_core::machine::Instance::bind),
     /// because a machine allocates one per initiator (`ROADMAP.md` §4.4).
     requester: AtomicU32,
     /// Which processor this is. Fixed at construction.
@@ -2443,7 +2416,7 @@ impl M68k {
     /// through `get_thread_area`, which is how the C library reads it. A
     /// level-3 consumer does the same: keep the pointer per thread and answer
     /// those two calls from it when they arrive as
-    /// [`SYSCALL`](crate::core::exec::ExitReason::SYSCALL) exits.
+    /// [`SYSCALL`](rsemu_core::exec::ExitReason::SYSCALL) exits.
     pub fn enter_user(&self, pc: u32, usp: u32) {
         {
             let mut session = self.session.lock();
@@ -2577,14 +2550,14 @@ or 68030, and `68040` — the on-chip one, and the default — on a 68040",
 pub mod machines;
 
 /// Register the 68000-family core with a
-/// [`Catalog`](crate::machine::Catalog), under the family key `cpu-m68k`: its
+/// [`Catalog`](rsemu_core::machine::Catalog), under the family key `cpu-m68k`: its
 /// classes, bindings, schemas and snapshot migrations (`docs/split/design.md`
 /// §2.1). A second call is a no-op.
 ///
 /// # Errors
 ///
 /// If another family already claimed one of the classes or migration steps.
-pub fn register(c: &mut crate::machine::Catalog) -> crate::core::Result<()> {
+pub fn register(c: &mut rsemu_core::machine::Catalog) -> rsemu_core::Result<()> {
     c.versioned_family("cpu-m68k", crate::VERSION, |c| {
         #[cfg(feature = "cpu-m68k-lift")]
         c.add_trace_hook(trace::HOOK);
@@ -2612,7 +2585,7 @@ impl Device for M68k {
         &CLASS
     }
 
-    fn exceptions(&self) -> Option<Vec<crate::core::trace::ExceptionCount>> {
+    fn exceptions(&self) -> Option<Vec<rsemu_core::trace::ExceptionCount>> {
         Some(self.lines.exception_report())
     }
 
@@ -3050,7 +3023,7 @@ impl M68k {
 ///
 /// With [`ExitMask::USER`] armed and the core put in user state by
 /// [`M68k::enter_user`], this runs Linux/m68k user programs: a `TRAP #0`
-/// comes out as a [`SYSCALL`](crate::core::exec::ExitReason::SYSCALL) exit
+/// comes out as a [`SYSCALL`](rsemu_core::exec::ExitReason::SYSCALL) exit
 /// with the number in `D0` and the arguments in `D1`–`D5` and `A0`, and the
 /// consumer writes the result to `D0` (through [`M68k::set_reg`]) and runs
 /// on. `Exec::exit_for` has which exception exits as what and where the core
@@ -3112,8 +3085,8 @@ impl Initiator for M68k {
 /// byte-swapped. That is not something `bind` can check — the map is the
 /// board's, and a big-endian core sharing a region with a little-endian one is
 /// a legitimate configuration (`ROADMAP.md` §5's motivating case).
-impl crate::machine::Instance for M68k {
-    fn bind(&self, ctx: &crate::machine::BindCtx<'_>) -> Result<()> {
+impl rsemu_core::machine::Instance for M68k {
+    fn bind(&self, ctx: &rsemu_core::machine::BindCtx<'_>) -> Result<()> {
         let space = ctx.space().ok_or_else(|| Error::Config {
             at: ctx.path().to_string(),
             message: String::from("a 68000 needs an address space to fetch from (`space = mem`)"),
@@ -3129,7 +3102,7 @@ impl crate::machine::Instance for M68k {
 /// # Errors
 ///
 /// If the class name is already bound.
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     bindings.bind(CLASS.name, |props| Ok(Arc::new(M68k::from_props(props)?)))
 }
 
@@ -3143,8 +3116,8 @@ pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
 /// a single source wires it to one pin and gets level 1, 2 or 4; a board with a
 /// priority encoder wires all three.
 #[must_use]
-pub fn schema() -> crate::machine::validate::ClassSchema {
-    use crate::machine::validate::{ClassSchema, PortDir, PropSchema};
+pub fn schema() -> rsemu_core::machine::validate::ClassSchema {
+    use rsemu_core::machine::validate::{ClassSchema, PortDir, PropSchema};
     ClassSchema::new(CLASS.name)
         .prop(PropSchema::new("requester", ValueKind::Uint))
         .prop(PropSchema::new("engine", ValueKind::Str).values(&["interp", "jit", "jit-host"]))
@@ -3171,7 +3144,7 @@ pub fn schema() -> crate::machine::validate::ClassSchema {
 /// The pins are active-low on real hardware; inverting them belongs to
 /// whatever models the wire, so a high level here means "asserted".
 ///
-/// [`Wire`]: crate::core::wire::Wire
+/// [`Wire`]: rsemu_core::wire::Wire
 #[derive(Debug)]
 pub struct InterruptPins {
     lines: Arc<Lines>,
@@ -3281,7 +3254,7 @@ impl WireSink for InterruptPins {
 /// Asserting the line latches a request; the sequence, which reads vectors 0
 /// and 1, runs on the next [`M68k::step`].
 ///
-/// [`Wire`]: crate::core::wire::Wire
+/// [`Wire`]: rsemu_core::wire::Wire
 #[derive(Debug)]
 pub struct ResetPin {
     lines: Arc<Lines>,

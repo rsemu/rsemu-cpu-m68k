@@ -13,12 +13,12 @@
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use crate::core::space::{
+use rsemu_core::space::{
     AddressSpace, MemAttrs, MemOps, MemResult, RamStore, Region, RegionRef, RomStore, RomWrite,
     UnassignedPolicy,
 };
-use crate::core::sync;
-use crate::core::value::{Endian, Width};
+use rsemu_core::sync;
+use rsemu_core::value::{Endian, Width};
 
 use super::{Config, Coprocessor, M68k, Regs, isa};
 

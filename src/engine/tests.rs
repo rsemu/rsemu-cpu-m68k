@@ -2,9 +2,9 @@ use super::super::differential::{CODE, Case, DATA, compare, measure, stats_for};
 use super::super::lift::Decline;
 use super::super::{Engine, M68k};
 use super::{CHAIN, lift};
-use crate::core::props::{Props, Value};
 use alloc::vec;
 use alloc::vec::Vec;
+use rsemu_core::props::{Props, Value};
 
 /// `STOP #$2700`.
 const STOP: [u16; 2] = [0x4e72, 0x2700];
@@ -46,7 +46,7 @@ fn a_nonsense_engine_is_refused_rather_than_ignored() {
 /// remembered in another, which no test above this would catch.
 #[test]
 fn the_block_window_and_the_store_filters_page_are_the_same_page() {
-    assert_eq!(u64::from(lift::WINDOW), crate::jit::PAGE_SIZE);
+    assert_eq!(u64::from(lift::WINDOW), rsemu_jit::PAGE_SIZE);
     assert_eq!(lift::WINDOW, super::super::exec::WRITE_PAGE);
 }
 

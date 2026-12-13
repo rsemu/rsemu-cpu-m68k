@@ -84,7 +84,7 @@
 //! changed and in a stack frame whose program counter depends on how far the
 //! prefetch got, and the IR cannot publish a write that lands between two
 //! boundaries. So `advance` unwinds the partial instruction's charges — which
-//! is the reconciliation [`Fault`](crate::ir::Fault) documents for a core that
+//! is the reconciliation [`Fault`](rsemu_ir::Fault) documents for a core that
 //! restarts rather than resumes — and hands that one instruction to
 //! `Exec::step`, which redoes it and faults where the hardware does.
 //!
@@ -92,7 +92,7 @@
 //! worth stating because getting it wrong was a real defect rather than a
 //! hypothetical: `Fault::charged_ticks` and `Fault::retired_ticks` are both
 //! measured from the backend's own counter, which sees
-//! [`Opcode::CHARGE`](crate::ir::Opcode::CHARGE) immediates and **not** what a
+//! [`Opcode::CHARGE`](rsemu_ir::Opcode::CHARGE) immediates and **not** what a
 //! host charges inside an access. On a core where every bus cycle is four
 //! host-charged ticks that is most of the count. [`Host::retired`] has the
 //! worked example.
@@ -155,11 +155,11 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use crate::core::error::{BusError, Result};
-use crate::core::space::{AddressSpace, MemAttrs, MemResult};
-use crate::core::value::Width;
-use crate::ir::{Align, InsnStart, IrHost, MemOp, RegSlot, verify};
-use crate::jit::{
+use rsemu_core::error::{BusError, Result};
+use rsemu_core::space::{AddressSpace, MemAttrs, MemResult};
+use rsemu_core::value::Width;
+use rsemu_ir::{Align, InsnStart, IrHost, MemOp, RegSlot, verify};
+use rsemu_jit::{
     BlockCache, DirtyPages, Dispatcher, Entry, Epoch, FastMem, Frontend, Stop, StoreLog,
     Translation,
 };
@@ -464,7 +464,7 @@ impl Runtime {
             )
         ))]
         let disp = match (engine == Engine::JitHost)
-            .then(|| crate::jit::host::Engine::with_capacity(CODE_BUFFER))
+            .then(|| rsemu_jit::host::Engine::with_capacity(CODE_BUFFER))
             .flatten()
         {
             Some(host) => disp.with_backend(host),
@@ -1047,11 +1047,11 @@ struct Host<'a> {
     /// Ticks charged when the last guest instruction boundary was reached — so
     /// `used - retired` is exactly what a partial instruction spent.
     ///
-    /// Tracked here rather than read off [`Fault`](crate::ir::Fault), and that
+    /// Tracked here rather than read off [`Fault`](rsemu_ir::Fault), and that
     /// is the fix for a real defect rather than a preference.
     /// `Fault::charged_ticks` and `Fault::retired_ticks` are both measured
     /// from the backend's own counter, which sees
-    /// [`Opcode::CHARGE`](crate::ir::Opcode::CHARGE) immediates and **not**
+    /// [`Opcode::CHARGE`](rsemu_ir::Opcode::CHARGE) immediates and **not**
     /// the ticks a host charges inside an access. On a core whose every bus
     /// cycle is four host-charged ticks that is most of the count: the first
     /// version of the restart path unwound a faulting `ADD.W (d8,An,Xn),Dn` by

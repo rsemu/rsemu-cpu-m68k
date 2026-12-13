@@ -8,7 +8,7 @@
 //! `conformance.rs` replays the whole 68000 corpus through the 68040 on top
 //! of these.
 
-use crate::core::error::Result;
+use rsemu_core::error::Result;
 
 use super::tests_68010::{Board, restore, snapshot};
 use super::{Config, M68k, Model, Reg, flags, isa, vector};
@@ -23,7 +23,7 @@ fn m68040(words: &[u16], edit: impl FnOnce(&mut super::Regs)) -> Board {
 
 #[test]
 fn the_model_property_names_all_three_packages() {
-    use crate::core::props::Props;
+    use rsemu_core::props::Props;
 
     for (name, model) in [
         ("68040", Model::M68040),
@@ -1528,7 +1528,7 @@ fn a_snapshot_does_not_carry_the_address_translation_cache() {
 // The on-chip floating-point unit
 // ----------------------------------------------------------------------
 
-use crate::float::x87::F80;
+use rsemu_float::x87::F80;
 
 /// `1.0` and a few neighbours, in the extended format.
 const FP_ONE: F80 = F80::new(0x3fff, 1 << 63);
@@ -1545,7 +1545,7 @@ fn fpu_board(words: &[u16]) -> Board {
 
 #[test]
 fn the_on_chip_unit_comes_with_the_part() {
-    use crate::core::props::Props;
+    use rsemu_core::props::Props;
 
     // An MC68040 has one and cannot be told not to; an MC68LC040 and an
     // MC68EC040 do not have one (M68040UM Appendices A and B).

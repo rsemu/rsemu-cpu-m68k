@@ -41,7 +41,7 @@
 //! this core is inside half of one, which `docs/cpu/m68k.md` records as the
 //! deviation it is.
 
-use crate::float::x87::F80;
+use rsemu_float::x87::F80;
 
 use super::isa::fp::FpOp;
 use super::tests_68010::Board;

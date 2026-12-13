@@ -9,11 +9,11 @@
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use crate::core::device::Device;
-use crate::core::error::Result;
-use crate::core::space::{AccessConstraints, AddressSpace, RamStore, Region};
-use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
-use crate::core::value::Endian;
+use rsemu_core::device::Device;
+use rsemu_core::error::Result;
+use rsemu_core::space::{AccessConstraints, AddressSpace, RamStore, Region};
+use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
+use rsemu_core::value::Endian;
 
 use super::{CLASS, Config, M68k, Model, Reg, Regs, flags, vector};
 
@@ -140,7 +140,7 @@ impl Board {
 
 #[test]
 fn the_model_property_chooses_the_processor() {
-    use crate::core::props::Props;
+    use rsemu_core::props::Props;
 
     for (name, model) in [
         ("68000", Model::M68000),
@@ -740,13 +740,13 @@ fn the_disassembler_and_the_68010_agree_on_lengths() {
 fn a_machine_file_can_ask_for_a_later_processor() {
     // The property travels through the machine layer, and the validator
     // rejects a model this core does not have before anything is built.
-    use crate::core::Captured;
+    use rsemu_core::Captured;
 
     let cores: Arc<Captured<M68k>> = Arc::new(Captured::new());
     let kept = Arc::clone(&cores);
-    let mut options = crate::machine::BuildOptions::new();
+    let mut options = rsemu_core::machine::BuildOptions::new();
     options.classes.insert(super::schema());
-    for schema in crate::machine::builtin::schemas() {
+    for schema in rsemu_core::machine::builtin::schemas() {
         options.classes.insert(schema);
     }
     options
@@ -757,9 +757,9 @@ fn a_machine_file_can_ask_for_a_later_processor() {
             Ok(cpu)
         })
         .expect("nothing else claims cpu.m68k");
-    crate::machine::builtin::bind(&mut options.bindings).expect("ram and rom");
-    let mut registry = crate::core::Registry::new();
-    crate::machine::builtin::register(&mut registry).expect("ram and rom");
+    rsemu_core::machine::builtin::bind(&mut options.bindings).expect("ram and rom");
+    let mut registry = rsemu_core::Registry::new();
+    rsemu_core::machine::builtin::register(&mut registry).expect("ram and rom");
     super::register_classes(&mut registry).expect("nothing else claims cpu.m68k");
 
     let board = |model: &str| {
@@ -771,11 +771,11 @@ fn a_machine_file_can_ask_for_a_later_processor() {
              map mem 0 size 64K = dram {{ endian = \"big\" }}\n}}\n"
         )
     };
-    crate::machine::build("t.machine", &board("68020"), &registry, &options)
+    rsemu_core::machine::build("t.machine", &board("68020"), &registry, &options)
         .expect("a 68020 board builds");
     assert_eq!(cores.last().expect("the core").model(), Model::M68020);
 
-    let err = crate::machine::build("t.machine", &board("68060"), &registry, &options)
+    let err = rsemu_core::machine::build("t.machine", &board("68060"), &registry, &options)
         .expect_err("a processor this core does not model");
     assert!(alloc::format!("{err}").contains("model"), "{err}");
 }

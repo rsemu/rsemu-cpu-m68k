@@ -23,7 +23,7 @@
 //! | halted / stopped | `M68k::is_halted`, `is_stopped` | the same |
 //!
 //! Every column catches a different class of bug and only the first is
-//! obvious. A miscounted [`Opcode::CHARGE`](crate::ir::Opcode::CHARGE) is
+//! obvious. A miscounted [`Opcode::CHARGE`](rsemu_ir::Opcode::CHARGE) is
 //! invisible in the registers and fails the phase-5 state-hash gate a million
 //! cycles later (`src/ir/mod.rs`, decision 2). A store lifted with the wrong
 //! width writes the right register and the wrong memory. A missed **X** write
@@ -36,7 +36,7 @@
 //! # Why this compares whole cores rather than one block
 //!
 //! `cpu::riscv::differential` lifts a block, runs it against its own
-//! [`IrHost`](crate::ir::IrHost), and compares that to `Hart::step`. That
+//! [`IrHost`](rsemu_ir::IrHost), and compares that to `Hart::step`. That
 //! shape needs a second implementation of the memory path — the harness's own
 //! host — and on this core the memory path is where most of the difficulty
 //! lives: four cycles per bus cycle, an address error before the cycle rather
@@ -92,8 +92,8 @@ use alloc::string::String;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use crate::core::space::{AddressSpace, RamStore, Region};
-use crate::core::value::Endian;
+use rsemu_core::space::{AddressSpace, RamStore, Region};
+use rsemu_core::value::Endian;
 
 use super::isa::Model;
 use super::{Config, Engine, JitDeclineRow, JitStats, M68k, lift};

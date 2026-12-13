@@ -1,15 +1,15 @@
 //! The register map the gdb stub serves for the Motorola 68000 ([`M68K`]).
 //!
-//! The types are [`core::debug`](crate::core::debug)'s; the maps live here,
+//! The types are [`core::debug`](rsemu_core::debug)'s; the maps live here,
 //! beside the `save` whose chunk layout their offsets index, and this
 //! family's `register` adds them to a catalog with
-//! [`Catalog::add_gdb_arch`](crate::machine::Catalog::add_gdb_arch)
+//! [`Catalog::add_gdb_arch`](rsemu_core::machine::Catalog::add_gdb_arch)
 //! (`docs/split/design.md` §2.3). They moved here from `host::gdb::arch`,
 //! which still re-exports them.
 
 use alloc::vec::Vec;
 
-use crate::core::debug::{Access, Arch, Computed, Feature, RegDesc, RegType, RetireCounter};
+use rsemu_core::debug::{Access, Arch, Computed, Feature, RegDesc, RegType, RetireCounter};
 
 // -- Motorola 68000 ---------------------------------------------------------
 

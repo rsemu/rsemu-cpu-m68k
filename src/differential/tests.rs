@@ -785,10 +785,10 @@ fn a_store_into_the_running_block_through_a_high_byte_alias_is_still_seen() {
 
 #[test]
 fn an_engine_switch_is_refused_for_a_model_the_frontend_does_not_lift() {
-    use crate::core::props::Props;
+    use rsemu_core::props::Props;
     let props = Props::new()
-        .with("engine", crate::core::props::Value::Str("jit".into()))
-        .with("model", crate::core::props::Value::Str("68020".into()));
+        .with("engine", rsemu_core::props::Value::Str("jit".into()))
+        .with("model", rsemu_core::props::Value::Str("68020".into()));
     let err = M68k::from_props(&props).expect_err("a 68020 has no IR frontend");
     let text = alloc::format!("{err}");
     assert!(text.contains("MC68000 only"), "{text}");

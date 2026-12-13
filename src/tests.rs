@@ -8,11 +8,11 @@
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use crate::core::device::Device;
-use crate::core::error::Result;
-use crate::core::space::{AddressSpace, RamStore, Region};
-use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
-use crate::core::value::Endian;
+use rsemu_core::device::Device;
+use rsemu_core::error::Result;
+use rsemu_core::space::{AddressSpace, RamStore, Region};
+use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
+use rsemu_core::value::Endian;
 
 use super::{CLASS, Config, M68k, Reg, Regs, flags, isa, vector};
 
@@ -615,9 +615,9 @@ fn the_isa_description_covers_every_row() {
 
 #[test]
 fn construction_from_properties_validates_what_it_is_given() {
-    use crate::core::props::Props;
-    use crate::core::registry::Registry;
-    use crate::core::space::RequesterId;
+    use rsemu_core::props::Props;
+    use rsemu_core::registry::Registry;
+    use rsemu_core::space::RequesterId;
 
     let cpu = M68k::from_props(&Props::new().with("requester", 7u64)).unwrap();
     assert_eq!(cpu.config().requester, RequesterId(7));
@@ -637,8 +637,8 @@ fn construction_from_properties_validates_what_it_is_given() {
 
 #[test]
 fn realize_does_nothing_outward_because_the_space_has_not_arrived_yet() {
-    use crate::core::device::{Deferred, RealizeCtx};
-    use crate::core::space::RequesterId;
+    use rsemu_core::device::{Deferred, RealizeCtx};
+    use rsemu_core::space::RequesterId;
 
     // The check that a core has an address space used to live in `realize`. It
     // cannot: the realizer runs `realize` for every device *before* it binds
@@ -646,23 +646,23 @@ fn realize_does_nothing_outward_because_the_space_has_not_arrived_yet() {
     // check is in `Instance::bind`, and the test for it is below.
     let cpu = M68k::new(Config::default());
     let mut deferred = Deferred::new();
-    let ctx_hosts = crate::core::HostObjects::new();
+    let ctx_hosts = rsemu_core::HostObjects::new();
     let mut ctx = RealizeCtx::new("cpu", RequesterId::ANONYMOUS, &mut deferred, &ctx_hosts);
     assert!(cpu.realize(&mut ctx).is_ok());
 }
 
 /// A `BuildOptions` and registry that know about this core and `ram`/`rom`.
-fn machine_layer() -> (crate::core::Registry, crate::machine::BuildOptions) {
-    let mut options = crate::machine::BuildOptions::new();
+fn machine_layer() -> (rsemu_core::Registry, rsemu_core::machine::BuildOptions) {
+    let mut options = rsemu_core::machine::BuildOptions::new();
     options.classes.insert(super::schema());
-    for schema in crate::machine::builtin::schemas() {
+    for schema in rsemu_core::machine::builtin::schemas() {
         options.classes.insert(schema);
     }
     super::bind(&mut options.bindings).expect("nothing else claims cpu.m68k");
-    crate::machine::builtin::bind(&mut options.bindings).expect("ram and rom");
+    rsemu_core::machine::builtin::bind(&mut options.bindings).expect("ram and rom");
 
-    let mut registry = crate::core::Registry::new();
-    crate::machine::builtin::register(&mut registry).expect("ram and rom");
+    let mut registry = rsemu_core::Registry::new();
+    rsemu_core::machine::builtin::register(&mut registry).expect("ram and rom");
     super::register_classes(&mut registry).expect("nothing else claims cpu.m68k");
     (registry, options)
 }
@@ -674,7 +674,7 @@ fn binding_a_core_with_no_address_space_is_a_machine_error() {
                 space mem { width = 24, endian = big }\n  \
                 object dram \"ram\" { size = 64K }\n  object cpu \"cpu.m68k\" { clock = x }\n  \
                 map mem 0 size 64K = dram\n}\n";
-    let err = crate::machine::build("t.machine", text, &registry, &options)
+    let err = rsemu_core::machine::build("t.machine", text, &registry, &options)
         .expect_err("a core with no `space =` cannot fetch");
     let text = alloc::format!("{err}");
     assert!(text.contains("address space"), "{text}");
@@ -682,8 +682,8 @@ fn binding_a_core_with_no_address_space_is_a_machine_error() {
 
 #[test]
 fn the_three_ipl_pins_are_one_sink_seen_through_three_ports() {
-    use crate::core::device::Device;
-    use crate::core::wire::{Level, Wire, WireId};
+    use rsemu_core::device::Device;
+    use rsemu_core::wire::{Level, Wire, WireId};
 
     // The shape a 68000 forces: the pins encode a *level*, so nothing can
     // resolve one of them alone, and all three ports therefore have to reach
@@ -717,7 +717,7 @@ fn the_three_ipl_pins_are_one_sink_seen_through_three_ports() {
 
 #[test]
 fn the_pins_a_machine_file_may_name_are_exactly_these_four() {
-    use crate::core::device::Device;
+    use rsemu_core::device::Device;
     let cpu = M68k::new(Config::default());
     for port in ["ipl0", "ipl1", "ipl2", "reset"] {
         assert!(cpu.sink(port, &[]).is_some(), "`{port}` should be a pin");
@@ -732,8 +732,8 @@ fn the_pins_a_machine_file_may_name_are_exactly_these_four() {
 
 #[test]
 fn the_reset_pin_latches_and_the_next_step_runs_the_sequence() {
-    use crate::core::device::Device;
-    use crate::core::wire::{Level, Wire, WireId};
+    use rsemu_core::device::Device;
+    use rsemu_core::wire::{Level, Wire, WireId};
 
     let board = Board::new();
     board.boot(&[0x4e71]); // NOP
@@ -767,8 +767,8 @@ fn the_reset_pin_latches_and_the_next_step_runs_the_sequence() {
 #[derive(Debug)]
 struct Controller {
     level: u8,
-    answer: crate::core::wire::IntAckResponse,
-    asked: crate::core::sync::AtomicU32,
+    answer: rsemu_core::wire::IntAckResponse,
+    asked: rsemu_core::sync::AtomicU32,
 }
 
 impl Controller {
@@ -776,8 +776,8 @@ impl Controller {
     fn vectoring(level: u8, vector: u8) -> Arc<Controller> {
         Arc::new(Controller {
             level,
-            answer: crate::core::wire::IntAckResponse::Vector(u32::from(vector)),
-            asked: crate::core::sync::AtomicU32::new(0),
+            answer: rsemu_core::wire::IntAckResponse::Vector(u32::from(vector)),
+            asked: rsemu_core::sync::AtomicU32::new(0),
         })
     }
 
@@ -785,37 +785,36 @@ impl Controller {
     fn autovectoring(level: u8) -> Arc<Controller> {
         Arc::new(Controller {
             level,
-            answer: crate::core::wire::IntAckResponse::Autovector,
-            asked: crate::core::sync::AtomicU32::new(0),
+            answer: rsemu_core::wire::IntAckResponse::Autovector,
+            asked: rsemu_core::sync::AtomicU32::new(0),
         })
     }
 
     /// How many acknowledge cycles have reached this controller, declined ones
     /// included — a cycle another controller took never gets here at all.
     fn asked(&self) -> u32 {
-        self.asked.load(crate::core::sync::Ordering::Relaxed)
+        self.asked.load(rsemu_core::sync::Ordering::Relaxed)
     }
 
     /// Hang this controller off `port`, keeping the `Arc` alive in the caller:
     /// the net holds it weakly.
     fn attach(self: &Arc<Self>, cpu: &M68k, port: &str) {
-        use crate::core::device::Device;
-        let weak: alloc::sync::Weak<dyn crate::core::wire::IntAck> = Arc::downgrade(self) as _;
+        use rsemu_core::device::Device;
+        let weak: alloc::sync::Weak<dyn rsemu_core::wire::IntAck> = Arc::downgrade(self) as _;
         cpu.attach_int_ack(port, weak);
     }
 }
 
-impl crate::core::wire::IntAck for Controller {
+impl rsemu_core::wire::IntAck for Controller {
     fn acknowledge(
         &self,
-        cycle: crate::core::wire::IntAckCycle,
-    ) -> crate::core::wire::IntAckResponse {
-        self.asked
-            .fetch_add(1, crate::core::sync::Ordering::Relaxed);
+        cycle: rsemu_core::wire::IntAckCycle,
+    ) -> rsemu_core::wire::IntAckResponse {
+        self.asked.fetch_add(1, rsemu_core::sync::Ordering::Relaxed);
         if cycle.level() == Some(self.level) {
             self.answer
         } else {
-            crate::core::wire::IntAckResponse::Declined
+            rsemu_core::wire::IntAckResponse::Declined
         }
     }
 }
@@ -1636,7 +1635,7 @@ fn expected_exception_rows() -> Vec<(alloc::string::String, bool, u64)> {
 /// reset sequence's vectors 0 and 1.
 #[test]
 fn every_exception_taken_is_counted_once_for_the_exc_channel() {
-    let _exc = crate::core::trace::counting_exceptions();
+    let _exc = rsemu_core::trace::counting_exceptions();
     let (rows, _) = exception_rows(super::Engine::Interp);
     assert_eq!(rows, expected_exception_rows());
 }
@@ -1647,7 +1646,7 @@ fn every_exception_taken_is_counted_once_for_the_exc_channel() {
 #[cfg(all(feature = "cpu-m68k-lift", feature = "jit"))]
 #[test]
 fn the_translated_engine_counts_the_same_exceptions() {
-    let _exc = crate::core::trace::counting_exceptions();
+    let _exc = rsemu_core::trace::counting_exceptions();
     let (rows, cpu) = exception_rows(super::Engine::Jit);
     assert_eq!(rows, expected_exception_rows());
     let stats = cpu.jit_stats().expect("the translated engine ran");
@@ -1661,7 +1660,7 @@ fn the_translated_engine_counts_the_same_exceptions() {
 /// interrupt whatever its number, and is named for it.
 #[test]
 fn a_vectored_interrupt_is_counted_as_asynchronous_under_its_number() {
-    let _exc = crate::core::trace::counting_exceptions();
+    let _exc = rsemu_core::trace::counting_exceptions();
     let board = Board::new();
     board.boot(&[0x4e71]);
     board.poke_long(64 * 4, 0x0e00);

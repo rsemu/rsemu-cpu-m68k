@@ -90,11 +90,11 @@ use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 use std::path::Path;
 
-use crate::core::space::{
+use rsemu_core::space::{
     AccessConstraints, AddressSpace, MemAttrs, MemOps, MemResult, Region, UnassignedPolicy,
 };
-use crate::core::sync::{self, LockRank};
-use crate::core::value::Endian;
+use rsemu_core::sync::{self, LockRank};
+use rsemu_core::value::Endian;
 
 use super::isa::{Arg, Mode, Op, Size, decode_for, ea_of};
 use super::{ADDRESS_MASK, Config, M68k, Model, Regs, flags};

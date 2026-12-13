@@ -1,4 +1,4 @@
-//! The m68k frontend: guest instructions lifted into [`ir::Block`](crate::ir::Block)s.
+//! The m68k frontend: guest instructions lifted into [`ir::Block`](rsemu_ir::Block)s.
 //!
 //! The **fourth** frontend for the translation IR, after RISC-V, x86 and A64,
 //! and the first for a core whose interpreter is bus-accurate to the cycle.
@@ -50,7 +50,7 @@
 //!
 //! # Ticks: what is static here and what the host charges
 //!
-//! `ROADMAP.md` §9 and [`ir`](crate::ir)'s decision 2 make the tick count a
+//! `ROADMAP.md` §9 and [`ir`](rsemu_ir)'s decision 2 make the tick count a
 //! hashed *output*, so a block that charges 7 where the interpreter charged 8
 //! is a state-hash failure rather than a rounding error. A 68000 has no
 //! per-instruction cycle table at all (`exec.rs`, "One bus access is four
@@ -200,9 +200,9 @@
 
 use alloc::vec::Vec;
 
-use crate::core::error::{Error, Result};
-use crate::core::value::Width;
-use crate::ir::{
+use rsemu_core::error::{Error, Result};
+use rsemu_core::value::Width;
+use rsemu_ir::{
     AccessKind, Align, Block, BlockBuilder, Cond as IrCond, Const, Endian, InsnStart, MemOp,
     MemSpace, Opcode, RegSlot, Sign, Temp, Type,
 };
@@ -413,7 +413,7 @@ pub struct Declined {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Lifted {
     /// The block. Always ends in a terminator and always passes
-    /// [`verify`](crate::ir::verify).
+    /// [`verify`](rsemu_ir::verify).
     pub block: Block,
     /// Why lifting stopped.
     pub stop: Stop,

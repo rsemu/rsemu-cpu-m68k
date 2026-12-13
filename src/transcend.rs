@@ -49,8 +49,8 @@
 //! The constants are computed, not copied — the generator commands are with
 //! each table.
 
-use crate::float::x87::{self, F80};
-use crate::float::{Env, Flags, Spec};
+use rsemu_float::x87::{self, F80};
+use rsemu_float::{Env, Flags, Spec};
 
 use super::isa::fp::FpOp;
 

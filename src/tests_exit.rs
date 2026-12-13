@@ -8,8 +8,8 @@
 
 use super::tests_68010::Board;
 use super::{Coprocessor, Model, Reg, flags, vector};
-use crate::core::exec::{Access, ExitMask, ExitReason, ExitingCore};
-use crate::core::sched::Budget;
+use rsemu_core::exec::{Access, ExitMask, ExitReason, ExitingCore};
+use rsemu_core::sched::Budget;
 
 /// `MOVEQ #n,Dd` — `0111 ddd0 nnnnnnnn`.
 const fn moveq(n: u8, d: u16) -> u16 {
@@ -35,7 +35,7 @@ fn user(model: Model, words: &[u16], mask: ExitMask) -> Board {
 }
 
 /// Run until something exits, with a budget no test program comes near.
-fn exit_of(board: &Board) -> crate::core::exec::Exit {
+fn exit_of(board: &Board) -> rsemu_core::exec::Exit {
     board
         .cpu
         .run_to_exit(Budget::of(100_000))
@@ -451,9 +451,9 @@ fn the_exit_mask_round_trips_and_is_not_in_a_snapshot() {
 #[test]
 fn the_translated_engine_exits_the_same_way() {
     use super::{Config, Engine, M68k};
-    use crate::core::space::{AddressSpace, RamStore, Region};
-    use crate::core::value::Endian;
     use alloc::sync::Arc;
+    use rsemu_core::space::{AddressSpace, RamStore, Region};
+    use rsemu_core::value::Endian;
     let program = [
         moveq(3, 0), // MOVEQ #3,D0
         0x5280,      // ADDQ.L #1,D0         `0101 001 0 10 000 000`

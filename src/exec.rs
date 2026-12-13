@@ -58,9 +58,9 @@
 //! stack-frame formats, and §8 for instruction timing. `docs/cpu/m68k.md`
 //! records where to find both. No copyleft emulator was consulted.
 
-use crate::core::exec::{Access as ExitAccess, Exit, ExitMask, ExitReason};
-use crate::core::space::{AccessCache, AddressSpace, MemAttrs, MemResult, ReadCache};
-use crate::core::value::Width;
+use rsemu_core::exec::{Access as ExitAccess, Exit, ExitMask, ExitReason};
+use rsemu_core::space::{AccessCache, AddressSpace, MemAttrs, MemResult, ReadCache};
+use rsemu_core::value::Width;
 
 use super::fpu::{self, Fpu, bits as fpbits};
 use super::isa::fp::{self, Fmt, Forced, FpOp, ListMode, Pred};
@@ -73,8 +73,8 @@ use super::mmu::{self, Entry, Mmu, mmusr, tc, tt};
 use super::mmu040::{self, Regs040 as Mmu040, mmusr as mmusr040, tcr, ttr};
 use super::timing;
 use super::{Config, Lines, flags, vector};
-use crate::float::x87::{self, F80};
-use crate::float::{Flags, Spec};
+use rsemu_float::x87::{self, F80};
+use rsemu_float::{Flags, Spec};
 
 /// Function codes, as they appear on FC0–FC2 and in a group-0 stack frame's
 /// special status word (MC68000UM §3.1.1).
@@ -1544,7 +1544,7 @@ impl<'a> Exec<'a> {
     ///
     /// **Known hazard**, and the same one `ROADMAP.md` §4.1 records against
     /// the 6502 core: an access that meets a retopology in flight comes back
-    /// as [`BusError::Retry`](crate::core::error::BusError::Retry), meaning
+    /// as [`BusError::Retry`](rsemu_core::error::BusError::Retry), meaning
     /// "nothing happened, reissue" rather than "the hardware refused". This
     /// core cannot reissue — it holds `BUS` across the access and the
     /// retopology takes `BUS` underneath `TOPOLOGY`, so spinning here closes a
@@ -1603,7 +1603,7 @@ impl<'a> Exec<'a> {
                 self.internal(4);
                 self.fetch_word(at)
             }
-            Err(()) => Err(crate::core::error::BusError::BadAccess),
+            Err(()) => Err(rsemu_core::error::BusError::BadAccess),
         };
         match read {
             Ok(word) => Ok(Some(word as u16)),
@@ -1825,7 +1825,7 @@ impl<'a> Exec<'a> {
     /// three writes: the fifth read is the acknowledge) but does not put it on
     /// the bus, because CPU space is a function code and `MemAttrs` does not
     /// carry one. A controller therefore answers through `core::wire`'s
-    /// [`IntAck`](crate::core::wire::IntAck) if one is attached to an `IPL`
+    /// [`IntAck`](rsemu_core::wire::IntAck) if one is attached to an `IPL`
     /// net, or through
     /// [`M68k::set_interrupt_vector`](super::M68k::set_interrupt_vector) if a
     /// caller arms one by hand. Either way the vector is *consumed*: the next
@@ -1833,7 +1833,7 @@ impl<'a> Exec<'a> {
     /// what asserting `VPA` means and what most 68000 boards do.
     ///
     /// What A3-A1 would carry does reach the controllers, though, as
-    /// [`IntAckCycle::at_level`](crate::core::wire::IntAckCycle::at_level): the
+    /// [`IntAckCycle::at_level`](rsemu_core::wire::IntAckCycle::at_level): the
     /// level is the whole reason several controllers can share one processor,
     /// since each one compares it with its own and declines the rest.
     fn take_interrupt(&mut self, level: u8) {

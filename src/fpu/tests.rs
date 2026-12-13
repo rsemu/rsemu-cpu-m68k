@@ -55,7 +55,7 @@ fn a_pseudo_infinity_and_a_pseudo_nan_are_ordinary_ones() {
     // And x87 itself still rejects them, which is right for x87.
     assert_eq!(
         x87::classify(f(0x7fff, 0)),
-        crate::float::x87::X87Class::Unsupported
+        rsemu_float::x87::X87Class::Unsupported
     );
 }
 
