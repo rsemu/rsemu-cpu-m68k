@@ -1,6 +1,9 @@
 //! The Motorola 680x0 — the 68000 as a bus-accurate interpreter with a
 //! modelled prefetch queue, and every later member of the family as a model
 //! of it.
+
+// Keep the summary when this component is disabled. The links below need its API.
+#![cfg(feature = "cpu-m68k")]
 //!
 //! There are three execution engines and they are indistinguishable to the
 //! guest: the interpreter, and — on a 68000, behind `cpu-m68k-lift` plus
@@ -403,7 +406,6 @@
 //! [`lift`]: https://docs.rs/rsemu-cpu-m68k/latest/rsemu_cpu_m68k/lift/index.html
 //! [`differential`]: https://docs.rs/rsemu-cpu-m68k/latest/rsemu_cpu_m68k/differential/index.html
 
-#![cfg(feature = "cpu-m68k")]
 #![cfg_attr(not(feature = "std"), no_std)]
 #![cfg_attr(docsrs, feature(doc_cfg))]
 

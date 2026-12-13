@@ -35,7 +35,7 @@ exclude = [
 
 [dependencies]
 rsemu-float = { version = "0.2", default-features = false, optional = true }
-rsemu-core = { version = "0.2.3", default-features = false }
+rsemu-core = { version = "0.2.3", default-features = false, optional = true }
 rsemu-ir = { version = "0.2", default-features = false, optional = true }
 rsemu-jit = { version = "0.2", default-features = false, optional = true }
 
@@ -71,7 +71,7 @@ default = ["std", "cpu-m68k"]
 # and `float` itself has no dependencies. Ships a disassembler generated from
 # the same instruction description. Adds no dependencies and is
 # `no_std + alloc`.
-cpu-m68k = ["rsemu-float", "rsemu-float/float"]
+cpu-m68k = ["dep:rsemu-core", "rsemu-float", "rsemu-float/float"]
 
 # The m68k IR frontend (src/cpu/m68k/lift.rs, engine.rs): lifting MC68000 guest
 # instructions into `ir::Block`s -- the **fourth** frontend for the translation
@@ -128,10 +128,10 @@ machine-m68k-mini = ["cpu-m68k", "rsemu-float", "rsemu-float/float"]
 
 # Pulls in `std`. Without it the crate is `no_std + alloc`, which CI builds on
 # every commit — the emulation core must never depend on `std` (ROADMAP.md §0).
-std = ["rsemu-core/std", "rsemu-float?/std", "rsemu-ir?/std", "rsemu-jit?/std"]
+std = ["rsemu-core?/std", "rsemu-float?/std", "rsemu-ir?/std", "rsemu-jit?/std"]
 
 # `core`'s `trace`, forwarded: the code here names it.
-trace = ["rsemu-core/trace"]
+trace = ["rsemu-core?/trace"]
 
 # The optional dependency on `rsemu-float`, turned on by the features that need it.
 rsemu-float = ["dep:rsemu-float"]
