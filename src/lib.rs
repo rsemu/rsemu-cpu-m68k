@@ -2585,7 +2585,7 @@ pub mod machines;
 ///
 /// If another family already claimed one of the classes or migration steps.
 pub fn register(c: &mut crate::machine::Catalog) -> crate::core::Result<()> {
-    c.family("cpu-m68k", |c| {
+    c.versioned_family("cpu-m68k", crate::VERSION, |c| {
         #[cfg(feature = "cpu-m68k-lift")]
         c.add_trace_hook(trace::HOOK);
         c.add_gdb_arch(&gdb::M68K);
